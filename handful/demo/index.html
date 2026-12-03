@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handful product demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one narrow column, like a postal form. The demo sits first; the case for it follows. */
+  --paper: #eef1f5; --card: #ffffff; --ink: #121a2e; --muted: #55607a; --line: #cfd6e1;
+  --stamp: #c81e3a; --ok: #17734f; --tint: #f6f8fb;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #0f1524; --card: #182036; --ink: #e9edf6; --muted: #9aa6c0; --line: #2b3653;
+    --stamp: #ff5a70; --ok: #4cc79a; --tint: #131a2c; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #0f1524; --card: #182036; --ink: #e9edf6; --muted: #9aa6c0; --line: #2b3653;
+  --stamp: #ff5a70; --ok: #4cc79a; --tint: #131a2c; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 40px; }
+.brand { font: 700 20px/1 var(--display); letter-spacing: -0.01em; }
+.brand i { font-style: normal; color: var(--stamp); }
+h1 { font: 700 clamp(30px, 6.5vw, 44px)/1.08 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h2 { font: 700 24px/1.2 var(--display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h3 { font: 700 18px/1.25 var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 62ch; }
+.lede { font-size: 18px; color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.btn { font: 600 16px/1 var(--body); padding: 14px 20px; border-radius: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
+.btn.stamp { background: var(--stamp); border-color: var(--stamp); color: #fff; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+input[type=text], textarea { width: 100%; font: 16px/1.4 var(--body); color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 4px; padding: 12px; }
+textarea { min-height: 84px; resize: vertical; }
+.supply { display: flex; gap: 10px; }
+.dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--stamp); }
+.dot.used { background: var(--stamp); }
+.postmark { width: 112px; height: 112px; color: var(--stamp); transform: rotate(-9deg); flex: none; }
+.postmark text { font-family: var(--mono); fill: currentColor; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; font-size: 15px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+blockquote { margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--ink); font-size: 17px; line-height: 1.45; }
+.phone { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 20px; }
+.notice { border-left: 4px solid var(--stamp); background: var(--tint); padding: 12px 16px; border-radius: 0 4px 4px 0; }
+.sent { list-style: none; margin: 0; padding: 0; }
+.sent li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.sent li:first-child { border-top: 0; }
+.rules { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.rules li { padding-left: 16px; border-left: 2px solid var(--line); }
+.rules b { display: block; }
+.evidence { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.evidence .card { display: flex; flex-direction: column; gap: 6px; }
+.big { font: 700 30px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.money { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-variant-numeric: tabular-nums; }
+.money .total { font-weight: 600; border-top: 1px solid var(--line); padding-top: 8px; }
+input[type=range] { width: 100%; accent-color: var(--stamp); }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { border-top: 0; font-weight: 600; }
+@media (max-width: 480px) { .facts { grid-template-columns: 1fr; gap: 0; } .facts dd { margin-bottom: 8px; } }
+@media (prefers-reduced-motion: no-preference) { .postmark.fresh { animation: press 0.35s ease-out; } }
+@keyframes press { from { transform: rotate(-9deg) scale(1.5); opacity: 0.2; } to { transform: rotate(-9deg) scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="stack">
+  <div class="brand">Handful<i>.</i></div>
+  <p class="eyebrow">Product concept with a working demo</p>
+  <h1>A message you can only send five times a month.</h1>
+  <p class="lede">A Handful seal is a link you attach to a cold email, a job application or a pitch. It proves to the reader that you could only send five this month, and that you spent one on them.</p>
+</header>
+
+<section class="stack" aria-labelledby="try">
+  <h2 id="try">Try it</h2>
+  <p class="muted">You are the sender. Spend your seals and watch what each reader sees. The first one is an example already sent.</p>
+
+  <div class="card stack">
+    <p class="eyebrow" id="monthLine"></p>
+    <h3 id="supplyLine"></h3>
+    <div class="supply" id="dots" aria-hidden="true"></div>
+    <form class="stack" id="sealForm">
+      <div><label for="recipientName">Who is it for?</label><input id="recipientName" type="text" maxlength="80" required></div>
+      <div><label for="recipientOrg">Where do they work?</label><input id="recipientOrg" type="text" maxlength="80"></div>
+      <div><label for="note">Why them?</label><textarea id="note" maxlength="280"></textarea></div>
+      <div class="row"><button class="btn stamp" type="submit">Spend 1 seal</button><span class="small muted">This cannot be undone.</span></div>
+    </form>
+    <div class="notice stack" id="exhausted" hidden>
+      <p><b>That is all five.</b> Nobody can buy a sixth, including you. New seals arrive on the first of next month.</p>
+      <div><button class="btn ghost" type="button" id="nextMonth">Skip to next month (demo only)</button></div>
+    </div>
+    <ul class="sent" id="sentList"></ul>
+  </div>
+
+  <p class="eyebrow">What the reader sees when they open the link</p>
+  <div class="phone stack" id="recipientView" aria-live="polite"></div>
+</section>
+
+<section class="stack" aria-labelledby="why">
+  <h2 id="why">Why a limit is worth paying for</h2>
+  <p>A personal-sounding message used to take effort, so effort meant interest. Software now writes thousands of them for free, and readers have stopped believing any of it. A hard limit is the one signal software cannot make more of.</p>
+  <p>The mechanism already works inside closed systems. These figures come from published studies and company announcements. I found them through search summaries and could not open the original pages from here, so treat the exact numbers as reported, not checked.</p>
+  <div class="evidence">
+    <div class="card"><div class="big">58% vs 14%</div><p class="small">Interview offers from programs an applicant signaled versus programs they did not, in survey data on the 2021 otolaryngology residency match. Applicants had a fixed number of signals.</p><p class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9993176">Study</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11496986/">Follow-up</a></p></div>
+    <div class="card"><div class="big">43%</div><p class="small">More likely to hear back from a recruiter when marking a job as a top choice, according to LinkedIn. Premium subscribers only.</p><p class="small"><a href="https://www.hrdive.com/news/linkedin-looks-help-candidates-stand-top-choice-job-application/697629/">HR Dive</a></p></div>
+    <div class="card"><div class="big">6 days vs 19</div><p class="small">Time to review for applicants who used their one Dream Job flag a month, according to Greenhouse.</p><p class="small"><a href="https://fortune.com/2025/06/20/greenhouse-unveils-new-tool-makes-job-search-feel-more-like-dating-app/">Fortune</a></p></div>
+  </div>
+  <p class="small muted">Background on the economics: <a href="https://ide.mit.edu/insights/can-costly-signals-fix-hiring/">MIT, Can costly signals fix hiring?</a></p>
+</section>
+
+<section class="stack" aria-labelledby="new">
+  <h2 id="new">What exists and what does not</h2>
+  <div class="table"><table>
+    <thead><tr><th>Already exists</th><th>Where it works</th></tr></thead>
+    <tbody>
+      <tr><td>Residency program signals</td><td>Only inside the residency application system</td></tr>
+      <tr><td>LinkedIn Top Choice, Greenhouse Dream Job</td><td>Only for jobs posted on those platforms</td></tr>
+      <tr><td>Dating app roses and super likes</td><td>Only inside one app</td></tr>
+      <tr><td><b>Handful</b></td><td><b>Anywhere a link can go: email, direct messages, applications, pitches, letters</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>I searched for a portable version, one that a reader can verify without both sides being on the same platform, and found none. That is a few searches, not proof. Someone may have tried it quietly.</p>
+</section>
+
+<section class="stack" aria-labelledby="money">
+  <h2 id="money">The money</h2>
+  <p>There is no AI to pay for and nothing to ship. The service stores a few rows per customer. Card processing is the largest cost.</p>
+  <div class="card stack">
+    <div><label for="members">Paying members: <span id="membersOut"></span></label>
+      <input id="members" type="range" min="0" max="5000" step="50" value="500"></div>
+    <div class="money" id="moneyOut"></div>
+    <p class="small muted">Assumes $12 a month per member, card fees of 2.9% plus 30 cents, about $12 a month for hosting and a domain, and $20 a month for email above 1,500 members. These are typical list prices, so check current ones. It leaves out your time, marketing and tax.</p>
+  </div>
+</section>
+
+<section class="stack" aria-labelledby="risks">
+  <h2 id="risks">What could go wrong</h2>
+  <ul class="rules">
+    <li><b>Readers may not care.</b>The evidence comes from systems where every reader already understood the signal. A stranger seeing a seal for the first time has to grasp it in seconds. The reader page is built for that, but it is untested.</li>
+    <li><b>Demand is unproven.</b>Nobody can promise high demand for something new. This can be tested for under $100 before spending more.</li>
+    <li><b>People may open extra accounts.</b>Today an account needs only an email. Paid membership and a visible history on every seal make that costly, and stronger identity checks can follow.</li>
+    <li><b>A large platform could copy it.</b>The defense is being the neutral one that works everywhere, and having the longest public records.</li>
+  </ul>
+</section>
+
+<section class="stack" aria-labelledby="next">
+  <h2 id="next">Where it stands</h2>
+  <ul class="rules">
+    <li><b>Built and tested</b>Accounts, the monthly supply, the reader page, one-tap replies, public records and signature checks. The limit is enforced twice.</li>
+    <li><b>Not built</b>Taking payment, and email alerts when a seal is opened.</li>
+    <li><b>Yours to decide</b>The name, a domain, a payment account, and whether to put it online.</li>
+  </ul>
+</section>
+
+</div>
+<script>
+(function () {
+  var CAP = 5;
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var WORDS = ['zero','one','two','three','four','five'];
+  var SENDER = 'Jason Reyes';
+  var EXAMPLES = [
+    ['Omar Haddad', 'Fieldnote Capital', 'You are the only investor I have found who has written about cold-chain software from the operator side.'],
+    ['Priya Nair', 'Lumen Health', 'I have used your scheduling product daily for two years and have a specific fix for the handoff screen.'],
+    ['Tom Okafor', 'The Ledger', 'Your piece on port delays matches data I collected at three terminals. I would like to share it with you first.'],
+    ['Mei Sato', 'Harbor Studio', 'Your studio is the reason I learned to draw type. I am applying for the junior role.'],
+    ['Alex Moreno', 'Kite Logistics', 'We lost a pilot with your team last year. I think I know why and how to fix it.']
+  ];
+  var monthOffset = 0, seals = [], shown = null, exampleIndex = 0, lifetime = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  function monthDate() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth() + monthOffset, 1); }
+  function monthName() { return MONTHS[monthDate().getMonth()]; }
+  function monthLabel() { return monthName() + ' ' + monthDate().getFullYear(); }
+  function code() {
+    var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', out = '';
+    for (var i = 0; i < 12; i++) out += a[Math.floor(Math.random() * a.length)] + (i === 3 || i === 7 ? '-' : '');
+    return out;
+  }
+  function postmark(seal, fresh) {
+    return '<svg class="postmark' + (fresh ? ' fresh' : '') + '" viewBox="0 0 200 200" role="img" aria-label="Seal ' + seal.serial + ' of 5, ' + esc(seal.month) + '">' +
+      '<defs><path id="ring" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>' +
+      '<circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="3"/>' +
+      '<circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<text font-size="13"><textPath href="#ring" textLength="470" lengthAdjust="spacing">HANDFUL · ' + esc(seal.month.toUpperCase()) + ' · VERIFIED SEAL · </textPath></text>' +
+      '<text x="100" y="112" text-anchor="middle" font-size="46" font-weight="500">' + seal.serial + '/5</text>' +
+      '<text x="100" y="134" text-anchor="middle" font-size="11" letter-spacing="2">THIS MONTH</text></svg>';
+  }
+  function spend(name, org, note) {
+    var used = seals.filter(function (s) { return s.month === monthLabel(); }).length;
+    if (used >= CAP) return null;
+    lifetime += 1;
+    var seal = { code: code(), serial: used + 1, month: monthLabel(), name: name, org: org, note: note, lifetime: lifetime };
+    seals.push(seal);
+    return seal;
+  }
+  function fillExample() {
+    var e = EXAMPLES[exampleIndex % EXAMPLES.length];
+    exampleIndex += 1;
+    $('recipientName').value = e[0]; $('recipientOrg').value = e[1]; $('note').value = e[2];
+  }
+  function renderSender() {
+    var used = seals.filter(function (s) { return s.month === monthLabel(); }).length, left = CAP - used, dots = '';
+    $('monthLine').textContent = monthLabel() + ' · Member';
+    $('supplyLine').textContent = left ? left + ' of 5 left for ' + monthName() : 'None left for ' + monthName();
+    for (var i = 1; i <= CAP; i++) dots += '<span class="dot' + (i <= used ? ' used' : '') + '"></span>';
+    $('dots').innerHTML = dots;
+    $('sealForm').hidden = left === 0;
+    $('exhausted').hidden = left !== 0;
+    $('sentList').innerHTML = seals.slice().reverse().map(function (s) {
+      var i = seals.indexOf(s);
+      return '<li><button class="btn-link" type="button" data-i="' + i + '">' + esc(s.name) + (i === 0 ? ' (example)' : '') + '</button><span class="muted small">No. ' + s.serial + ', ' + esc(s.month) + '</span></li>';
+    }).join('');
+  }
+  function renderRecipient(seal, fresh) {
+    shown = seal;
+    var first = esc(seal.name.split(' ')[0]);
+    $('recipientView').innerHTML =
+      '<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap">' +
+        '<div class="stack"><p class="eyebrow">Verified seal · ' + seal.code + '</p>' +
+        '<h3 style="font-size:24px">' + SENDER + ' can send five of these a month. ' + first + ', this one is yours.</h3></div>' + postmark(seal, fresh) + '</div>' +
+      (seal.note ? '<div class="stack" style="gap:8px"><p class="eyebrow">Why you</p><blockquote>' + esc(seal.note) + '</blockquote></div>' : '') +
+      '<dl class="facts"><dt>Sent to</dt><dd>' + esc(seal.name) + (seal.org ? ', ' + esc(seal.org) : '') + '</dd>' +
+        '<dt>Seal</dt><dd>No. ' + seal.serial + ' of 5 for ' + esc(seal.month) + '</dd>' +
+        '<dt>Sender history</dt><dd>' + seal.lifetime + (seal.lifetime === 1 ? ' seal' : ' seals') + ' so far, never more than five in a month</dd></dl>' +
+      (seal.reply
+        ? '<p class="notice">' + first + ' answered: ' + (seal.reply === 'yes' ? 'I will reply.' : 'Not right now.') + ' ' + SENDER.split(' ')[0] + ' can see that.</p>'
+        : '<div class="row"><button class="btn" type="button" data-reply="yes">I will reply</button><button class="btn ghost" type="button" data-reply="no">Not right now</button></div>');
+  }
+  function profit(members) {
+    var revenue = members * 12, fees = members * (12 * 0.029 + 0.30);
+    var fixed = members > 0 ? 12 + (members > 1500 ? 20 : 0) : 12;
+    var left = revenue - fees - fixed;
+    return { revenue: revenue, fees: fees, fixed: fixed, left: left, margin: revenue > 0 ? left / revenue : 0 };
+  }
+  function renderMoney() {
+    var n = Number($('members').value), p = profit(n);
+    var usd = function (x) { return (x < 0 ? '-$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US'); };
+    $('membersOut').textContent = n.toLocaleString('en-US');
+    $('moneyOut').innerHTML =
+      '<span>Monthly revenue</span><span>' + usd(p.revenue) + '</span>' +
+      '<span>Card fees</span><span>' + usd(-p.fees) + '</span>' +
+      '<span>Hosting, domain, email</span><span>' + usd(-p.fixed) + '</span>' +
+      '<span class="total">Left over each month</span><span class="total">' + usd(p.left) + (n > 0 ? ' (' + Math.round(p.margin * 100) + '%)' : '') + '</span>';
+  }
+
+  $('sealForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var name = $('recipientName').value.trim();
+    if (!name) return;
+    var seal = spend(name, $('recipientOrg').value.trim(), $('note').value.trim());
+    if (!seal) return;
+    fillExample(); renderSender(); renderRecipient(seal, true);
+  });
+  $('nextMonth').addEventListener('click', function () { monthOffset += 1; renderSender(); });
+  $('sentList').addEventListener('click', function (event) {
+    var b = event.target.closest('button[data-i]');
+    if (b) renderRecipient(seals[Number(b.dataset.i)], false);
+  });
+  $('recipientView').addEventListener('click', function (event) {
+    var b = event.target.closest('button[data-reply]');
+    if (b && shown) { shown.reply = b.dataset.reply; renderRecipient(shown, false); }
+  });
+  $('members').addEventListener('input', renderMoney);
+
+  var example = spend('Dana Whitfield', 'Northwind Robotics', 'Your teardown of gripper latency changed how I test. I would like to build that with you.');
+  fillExample(); renderSender(); renderRecipient(example, false); renderMoney();
+})();
+</script>
+</body>
+</html>
