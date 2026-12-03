@@ -1,4 +1,4 @@
-// Handful core: accounts, the monthly seal supply, and the signed ledger.
+// Seldom core: accounts, the monthly seal supply, and the signed ledger.
 // Everything that makes a seal scarce lives here, behind one small API.
 
 import { DatabaseSync } from 'node:sqlite';
@@ -12,11 +12,11 @@ export const RESPONSES = ['interested', 'not_now'];
 const LOGIN_TOKEN_MINUTES = 20;
 const SESSION_DAYS = 30;
 const RESERVED_HANDLES = new Set([
-  'app', 'api', 'auth', 'login', 'logout', 'signup', 'admin', 'handful', 'key', 'style',
+  'app', 'api', 'auth', 'login', 'logout', 'signup', 'admin', 'seldom', 'key', 'style',
   'static', 'about', 'help', 'support', 'terms', 'privacy', 'pricing', 'upgrade', 'u', 's',
 ]);
 
-export class HandfulError extends Error {
+export class SeldomError extends Error {
   constructor(code, message) {
     super(message);
     this.code = code;
@@ -45,8 +45,8 @@ function newSealCode() {
 
 function clean(value, max, field, { required = false } = {}) {
   const text = String(value ?? '').replace(/\s+/g, ' ').trim();
-  if (required && !text) throw new HandfulError('invalid', `${field} is required.`);
-  if (text.length > max) throw new HandfulError('invalid', `${field} must be ${max} characters or fewer.`);
+  if (required && !text) throw new SeldomError('invalid', `${field} is required.`);
+  if (text.length > max) throw new SeldomError('invalid', `${field} must be ${max} characters or fewer.`);
   return text;
 }
 
@@ -95,7 +95,7 @@ CREATE INDEX IF NOT EXISTS seals_by_user ON seals (user_id, id);
 `;
 
 /**
- * Open a Handful store.
+ * Open a Seldom store.
  * @param {{ path?: string, privateKeyPem?: string }} options
  *   path: SQLite file (":memory:" for tests). privateKeyPem: Ed25519 signing key; a throwaway
  *   key is generated when omitted, which is only suitable for tests.
@@ -131,20 +131,20 @@ export function openStore({ path = ':memory:', privateKeyPem } = {}) {
     const cleanName = clean(name, 60, 'Name', { required: true });
     const cleanEmail = String(email ?? '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 200) {
-      throw new HandfulError('invalid', 'Enter a valid email address.');
+      throw new SeldomError('invalid', 'Enter a valid email address.');
     }
     const cleanHandle = String(handle ?? '').trim().toLowerCase();
     if (!/^[a-z0-9](?:[a-z0-9-]{1,28})[a-z0-9]$/.test(cleanHandle)) {
-      throw new HandfulError('invalid', 'Handles are 3 to 30 letters, numbers or hyphens.');
+      throw new SeldomError('invalid', 'Handles are 3 to 30 letters, numbers or hyphens.');
     }
     if (RESERVED_HANDLES.has(cleanHandle)) {
-      throw new HandfulError('taken', 'That handle is reserved. Pick another.');
+      throw new SeldomError('taken', 'That handle is reserved. Pick another.');
     }
     if (q('SELECT 1 FROM users WHERE email = ?').get(cleanEmail)) {
-      throw new HandfulError('taken', 'That email already has an account. Sign in instead.');
+      throw new SeldomError('taken', 'That email already has an account. Sign in instead.');
     }
     if (q('SELECT 1 FROM users WHERE handle = ?').get(cleanHandle)) {
-      throw new HandfulError('taken', 'That handle is taken. Pick another.');
+      throw new SeldomError('taken', 'That handle is taken. Pick another.');
     }
     const info = q('INSERT INTO users (handle, name, email, created_at) VALUES (?, ?, ?, ?)')
       .run(cleanHandle, cleanName, cleanEmail, now.toISOString());
@@ -158,7 +158,7 @@ export function openStore({ path = ':memory:', privateKeyPem } = {}) {
     q('SELECT * FROM users WHERE email = ?').get(String(email ?? '').trim().toLowerCase()) ?? null;
 
   function setPlan(userId, plan) {
-    if (!(plan in ALLOTMENT)) throw new HandfulError('invalid', 'Unknown plan.');
+    if (!(plan in ALLOTMENT)) throw new SeldomError('invalid', 'Unknown plan.');
     q('UPDATE users SET plan = ? WHERE id = ?').run(plan, userId);
     return getUserById(userId);
   }
@@ -237,7 +237,7 @@ export function openStore({ path = ':memory:', privateKeyPem } = {}) {
     });
   }
 
-  /** Spend one seal. Throws HandfulError('exhausted') when this month's supply is gone. */
+  /** Spend one seal. Throws SeldomError('exhausted') when this month's supply is gone. */
   function issueSeal(userId, { recipientName, recipientOrg = '', note = '' }, now = new Date()) {
     const fields = {
       recipient_name: clean(recipientName, 80, 'Recipient name', { required: true }),
@@ -246,12 +246,12 @@ export function openStore({ path = ':memory:', privateKeyPem } = {}) {
     };
     return transaction(() => {
       const user = getUserById(userId);
-      if (!user) throw new HandfulError('invalid', 'Unknown account.');
+      if (!user) throw new SeldomError('invalid', 'Unknown account.');
       const month = monthKey(now);
       const allotment = ALLOTMENT[user.plan];
       const { used } = q('SELECT COUNT(*) AS used FROM seals WHERE user_id = ? AND month = ?').get(userId, month);
       if (used >= allotment) {
-        throw new HandfulError(
+        throw new SeldomError(
           'exhausted',
           allotment >= HARD_CAP
             ? `You have used all ${HARD_CAP} seals for this month. Nobody can buy a sixth.`
@@ -305,9 +305,9 @@ export function openStore({ path = ':memory:', privateKeyPem } = {}) {
 
   /** Record the recipient's answer. The first answer stands. */
   function respond(code, response, now = new Date()) {
-    if (!RESPONSES.includes(response)) throw new HandfulError('invalid', 'Unknown response.');
+    if (!RESPONSES.includes(response)) throw new SeldomError('invalid', 'Unknown response.');
     const seal = getSeal(code);
-    if (!seal) throw new HandfulError('not_found', 'No such seal.');
+    if (!seal) throw new SeldomError('not_found', 'No such seal.');
     if (!seal.response) {
       q('UPDATE seals SET response = ?, responded_at = ? WHERE id = ? AND response IS NULL')
         .run(response, now.toISOString(), seal.id);

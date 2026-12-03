@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { openStore, HandfulError, HARD_CAP, monthKey } from '../lib/core.js';
+import { openStore, SeldomError, HARD_CAP, monthKey } from '../lib/core.js';
 import { createApp } from '../server.js';
 
 const DEC = new Date('2026-12-03T19:00:00Z');
@@ -21,7 +21,7 @@ test('a free account gets exactly one seal a month', () => {
   const seal = store.issueSeal(user.id, to('Dana Whitfield'), DEC);
   assert.equal(seal.serial, 1);
   assert.equal(seal.allotment, 1);
-  assert.throws(() => store.issueSeal(user.id, to('Someone Else'), DEC), (e) => e instanceof HandfulError && e.code === 'exhausted');
+  assert.throws(() => store.issueSeal(user.id, to('Someone Else'), DEC), (e) => e instanceof SeldomError && e.code === 'exhausted');
   assert.deepEqual(
     (({ used, remaining, allotment }) => ({ used, remaining, allotment }))(store.monthStatus(user.id, DEC)),
     { used: 1, remaining: 0, allotment: 1 },

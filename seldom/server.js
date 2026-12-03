@@ -1,14 +1,14 @@
-// Handful web server. No dependencies: Node's http module and built-in SQLite.
+// Seldom web server. No dependencies: Node's http module and built-in SQLite.
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { openStore, HandfulError } from './lib/core.js';
+import { openStore, SeldomError } from './lib/core.js';
 import * as views from './lib/views.js';
 
-const SESSION_COOKIE = 'hf_session';
+const SESSION_COOKIE = 'sd_session';
 const BOT_AGENTS = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slack|discord|telegram|skype|embedly|quora|pinterest|vkshare|headless/i;
 
 const CLIENT_JS = `document.addEventListener('click', function (event) {
@@ -37,7 +37,7 @@ function readForm(req, limit = 10_000) {
     req.on('data', (chunk) => {
       size += chunk.length;
       if (size > limit) {
-        reject(new HandfulError('invalid', 'That request is too large.'));
+        reject(new SeldomError('invalid', 'That request is too large.'));
         req.destroy();
       } else chunks.push(chunk);
     });
@@ -93,8 +93,8 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
     if (sendEmail) {
       await sendEmail({
         to: user.email,
-        subject: 'Your Handful sign-in link',
-        text: `Hi ${user.name},\n\nSign in to Handful:\n${link}\n\nThis link works once and expires in 20 minutes. If you did not ask for it, ignore this email.`,
+        subject: 'Your Seldom sign-in link',
+        text: `Hi ${user.name},\n\nSign in to Seldom:\n${link}\n\nThis link works once and expires in 20 minutes. If you did not ask for it, ignore this email.`,
       });
       return null;
     }
@@ -142,7 +142,7 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
           }
           return send(res, 200, views.checkEmailPage({ email: created.email, devLink }));
         } catch (err) {
-          if (err instanceof HandfulError) return send(res, 400, views.signupPage({ error: err.message, values: form }));
+          if (err instanceof SeldomError) return send(res, 400, views.signupPage({ error: err.message, values: form }));
           throw err;
         }
       }
@@ -183,7 +183,7 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
           const seal = store.issueSeal(user.id, form, now());
           return redirect(res, `/s/${seal.code}`);
         } catch (err) {
-          if (err instanceof HandfulError) return dashboard(err.code === 'exhausted' ? 409 : 400, err.message);
+          if (err instanceof SeldomError) return dashboard(err.code === 'exhausted' ? 409 : 400, err.message);
           throw err;
         }
       }
@@ -200,7 +200,7 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
     if (sealMatch) {
       const [, code, suffix] = sealMatch;
       let seal = store.getSeal(code);
-      if (!seal) return message(res, 404, 'No such seal', 'This code is not in the Handful record. Treat the message it came with as unverified.', user);
+      if (!seal) return message(res, 404, 'No such seal', 'This code is not in the Seldom record. Treat the message it came with as unverified.', user);
       const sender = store.getUserById(seal.user_id);
       if (suffix === '.json' && method === 'GET') {
         return send(res, 200, JSON.stringify({ ...store.exportSeal(seal), verified: store.verifySeal(seal).ok }, null, 2), {
@@ -214,7 +214,7 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
         try {
           store.respond(seal.code, form.response, now());
         } catch (err) {
-          if (!(err instanceof HandfulError)) throw err;
+          if (!(err instanceof SeldomError)) throw err;
         }
         return redirect(res, `/s/${seal.code}`);
       }
@@ -234,16 +234,16 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
     const ledgerMatch = method === 'GET' && route.match(/^\/u\/([A-Za-z0-9-]{3,30})$/);
     if (ledgerMatch) {
       const owner = store.getUserByHandle(ledgerMatch[1]);
-      if (!owner) return message(res, 404, 'Nobody here', 'There is no Handful record under that name.', user);
+      if (!owner) return message(res, 404, 'Nobody here', 'There is no Seldom record under that name.', user);
       return send(res, 200, views.ledgerPage({ owner, ledger: store.ledger(owner.id), chain: store.verifyChain(owner.id), user }));
     }
 
-    return message(res, 404, 'Page not found', 'That address does not exist on Handful.', user);
+    return message(res, 404, 'Page not found', 'That address does not exist on Seldom.', user);
   }
 
   return (req, res) => {
     handle(req, res).catch((err) => {
-      if (err instanceof HandfulError) return message(res, 400, 'That did not work', err.message);
+      if (err instanceof SeldomError) return message(res, 400, 'That did not work', err.message);
       console.error(err);
       if (!res.headersSent) message(res, 500, 'Something went wrong', 'The error has been logged. Try again in a moment.');
       else res.end();
@@ -254,7 +254,7 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
 // ---- startup ----
 
 function loadSigningKey(dataDir) {
-  if (process.env.HANDFUL_PRIVATE_KEY) return process.env.HANDFUL_PRIVATE_KEY.replace(/\\n/g, '\n');
+  if (process.env.SELDOM_PRIVATE_KEY) return process.env.SELDOM_PRIVATE_KEY.replace(/\\n/g, '\n');
   const file = path.join(dataDir, 'signing-key.pem');
   if (!fs.existsSync(file)) {
     const { privateKey } = crypto.generateKeyPairSync('ed25519');
@@ -276,16 +276,16 @@ function resendMailer(apiKey, from) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const dataDir = path.resolve(process.env.HANDFUL_DATA_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'));
+  const dataDir = path.resolve(process.env.SELDOM_DATA_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'));
   fs.mkdirSync(dataDir, { recursive: true });
   const devMode = process.env.NODE_ENV !== 'production';
-  const store = openStore({ path: path.join(dataDir, 'handful.db'), privateKeyPem: loadSigningKey(dataDir) });
-  const sendEmail = process.env.RESEND_API_KEY && process.env.HANDFUL_FROM
-    ? resendMailer(process.env.RESEND_API_KEY, process.env.HANDFUL_FROM)
+  const store = openStore({ path: path.join(dataDir, 'seldom.db'), privateKeyPem: loadSigningKey(dataDir) });
+  const sendEmail = process.env.RESEND_API_KEY && process.env.SELDOM_FROM
+    ? resendMailer(process.env.RESEND_API_KEY, process.env.SELDOM_FROM)
     : null;
   const port = Number(process.env.PORT ?? 3000);
   http.createServer(createApp({ store, devMode, baseUrl: process.env.BASE_URL ?? '', sendEmail })).listen(port, () => {
-    console.log(`Handful is running on http://localhost:${port}${devMode ? ' (development mode: sign-in links are shown on screen)' : ''}`);
-    if (!devMode && !sendEmail) console.warn('RESEND_API_KEY and HANDFUL_FROM are not set, so nobody can sign in.');
+    console.log(`Seldom is running on http://localhost:${port}${devMode ? ' (development mode: sign-in links are shown on screen)' : ''}`);
+    if (!devMode && !sendEmail) console.warn('RESEND_API_KEY and SELDOM_FROM are not set, so nobody can sign in.');
   });
 }

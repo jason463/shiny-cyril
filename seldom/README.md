@@ -1,6 +1,6 @@
-# Handful
+# Seldom
 
-A Handful seal is a link you attach to a cold email, a job application or a pitch. It proves to the
+A Seldom seal is a link you attach to a cold email, a job application or a pitch. It proves to the
 reader that you could only send five this month, and that you spent one on them.
 
 Writing a personal-sounding message used to take effort, so effort signalled interest. Software now
@@ -21,7 +21,7 @@ writes thousands for free. A hard limit is the one signal software cannot produc
 Needs Node 22.5 or newer. There is nothing to install.
 
 ```bash
-cd handful
+cd seldom
 npm start        # http://localhost:3000
 npm test
 ```
@@ -35,10 +35,10 @@ membership page has a switch to turn membership on without paying.
 | --- | --- |
 | `PORT` | Port to listen on. Default 3000. |
 | `NODE_ENV=production` | Turns off development mode (on-screen sign-in links and the membership switch). |
-| `BASE_URL` | Public address, for example `https://handful.example`. Used in links. |
-| `HANDFUL_DATA_DIR` | Where the database and signing key live. Default `handful/data`. Must be on a persistent disk. |
-| `HANDFUL_PRIVATE_KEY` | Ed25519 private key in PEM form. If unset, one is created in the data directory. |
-| `RESEND_API_KEY`, `HANDFUL_FROM` | Send sign-in emails through Resend. Required in production. |
+| `BASE_URL` | Public address, for example `https://seldomsent.com`. Used in links. |
+| `SELDOM_DATA_DIR` | Where the database and signing key live. Default `seldom/data`. Must be on a persistent disk. |
+| `SELDOM_PRIVATE_KEY` | Ed25519 private key in PEM form. If unset, one is created in the data directory. |
+| `RESEND_API_KEY`, `SELDOM_FROM` | Send sign-in emails through Resend. Required in production. |
 
 Back up the signing key. Seals issued under a lost key can no longer be verified.
 

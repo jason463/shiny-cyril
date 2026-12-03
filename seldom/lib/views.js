@@ -120,9 +120,9 @@ ${description ? `<meta name="description" content="${esc(description)}">` : ''}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="/">Handful<i>.</i></a><nav>${nav}</nav></header>
+<header class="top"><a class="brand" href="/">Seldom<i>.</i></a><nav>${nav}</nav></header>
 <main>${body}</main>
-<footer>Handful seals are limited to ${HARD_CAP} per person per month. Nobody can buy more.</footer>
+<footer>Seldom seals are limited to ${HARD_CAP} per person per month. Nobody can buy more.</footer>
 </div>
 </body>
 </html>`;
@@ -131,7 +131,7 @@ ${description ? `<meta name="description" content="${esc(description)}">` : ''}
 let markId = 0;
 export function postmark(serial, allotment, month) {
   const id = `ring-${++markId}`;
-  const ring = `HANDFUL · ${monthLabel(month).toUpperCase()} · VERIFIED SEAL · `;
+  const ring = `SELDOM · ${monthLabel(month).toUpperCase()} · VERIFIED SEAL · `;
   return `<svg class="postmark" viewBox="0 0 200 200" role="img" aria-label="Seal ${serial} of ${allotment}, ${esc(monthLabel(month))}">
 <defs><path id="${id}" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
 <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -157,10 +157,10 @@ export function landingPage({ user }) {
   const body = `<div class="stack-lg">
 <section class="stack">
   <p class="eyebrow">A message you can only send ${numberWord(HARD_CAP)} times a month</p>
-  <h1>Anyone can send a thousand messages. You get a handful.</h1>
-  <p class="lede">A Handful seal is a link you attach to a cold email, a job application or a pitch. It proves to the reader that you could only send ${numberWord(HARD_CAP)} this month, and that you spent one on them.</p>
+  <h1>Anyone can send a thousand messages. Yours are seldom sent.</h1>
+  <p class="lede">A Seldom seal is a link you attach to a cold email, a job application or a pitch. It proves to the reader that you could only send ${numberWord(HARD_CAP)} this month, and that you spent one on them.</p>
   <div class="row">
-    <a class="btn stamp" href="${user ? '/app' : '/signup'}">${user ? 'Go to your seals' : 'Claim your handful'}</a>
+    <a class="btn stamp" href="${user ? '/app' : '/signup'}">${user ? 'Go to your seals' : 'Get your seals'}</a>
     <a class="btn ghost" href="/login">Sign in</a>
   </div>
 </section>
@@ -176,15 +176,15 @@ export function landingPage({ user }) {
 <section class="stack">
   <h2>Why it gets read</h2>
   <p>Writing a personal-sounding message used to take effort, so effort meant interest. Software now writes thousands of them for free, and readers have stopped believing any of it. A hard limit is the one signal software cannot produce more of.</p>
-  <p class="muted">Closed systems already use this. Medical residency applicants get a fixed number of program signals, and some hiring platforms let candidates flag one top-choice job a month. Handful makes the same signal work anywhere a link can go.</p>
+  <p class="muted">Closed systems already use this. Medical residency applicants get a fixed number of program signals, and some hiring platforms let candidates flag one top-choice job a month. Seldom makes the same signal work anywhere a link can go.</p>
 </section>
 </div>`;
-  return layout({ title: 'Handful', user, body, description: 'A verifiable seal you can only send five times a month.' });
+  return layout({ title: 'Seldom', user, body, description: 'A verifiable seal you can only send five times a month.' });
 }
 
 export function signupPage({ error, values = {} }) {
   const body = `<div class="stack-lg"><section class="stack">
-  <h1>Claim your handful</h1>
+  <h1>Get your seals</h1>
   <p class="lede">Free accounts get ${numberWord(ALLOTMENT.free)} seal a month. Members get ${numberWord(ALLOTMENT.member)}.</p>
   ${error ? `<p class="notice">${esc(error)}</p>` : ''}
   <form class="card stack" method="post" action="/signup">
@@ -197,7 +197,7 @@ export function signupPage({ error, values = {} }) {
   </form>
   <p class="small muted">Already have an account? <a href="/login">Sign in</a>.</p>
 </section></div>`;
-  return layout({ title: 'Claim your handful', body });
+  return layout({ title: 'Get your seals', body });
 }
 
 export function loginPage({ error, values = {} }) {
@@ -208,9 +208,9 @@ export function loginPage({ error, values = {} }) {
     <div><label for="email">Email</label><input id="email" name="email" type="email" maxlength="200" required value="${esc(values.email)}" autocomplete="email"></div>
     <div><button class="btn" type="submit">Email me a sign-in link</button></div>
   </form>
-  <p class="small muted">New here? <a href="/signup">Claim your handful</a>.</p>
+  <p class="small muted">New here? <a href="/signup">Get your seals</a>.</p>
 </section></div>`;
-  return layout({ title: 'Sign in to Handful', body });
+  return layout({ title: 'Sign in to Seldom', body });
 }
 
 export function checkEmailPage({ email, devLink }) {
@@ -224,7 +224,7 @@ export function checkEmailPage({ email, devLink }) {
 
 export function messagePage({ title, message, user, status }) {
   const body = `<div class="stack-lg"><section class="stack"><h1>${esc(title)}</h1><p class="lede">${esc(message)}</p>
-  <div><a class="btn ghost" href="/">Back to Handful</a></div></section></div>`;
+  <div><a class="btn ghost" href="/">Back to Seldom</a></div></section></div>`;
   return { html: layout({ title, user, body }), status };
 }
 
@@ -274,7 +274,7 @@ export function dashboardPage({ user, status, seals, error, devMode }) {
 </section>
 ${form}
 <section class="card stack"><h2>Sent</h2>${history}</section>
-${user.plan === 'free' ? `<p class="small muted">Want the full handful? <a href="/app/upgrade">See membership</a>.</p>` : ''}
+${user.plan === 'free' ? `<p class="small muted">Want all five seals? <a href="/app/upgrade">See membership</a>.</p>` : ''}
 ${devMode && user.plan === 'member' ? `<form method="post" action="/app/dev-plan"><input type="hidden" name="plan" value="free"><button class="btn-link small" type="submit">Development: switch back to free</button></form>` : ''}
 </div>`;
   return layout({ title: 'Your seals', user, body });
@@ -282,7 +282,7 @@ ${devMode && user.plan === 'member' ? `<form method="post" action="/app/dev-plan
 
 export function upgradePage({ user, devMode }) {
   const body = `<div class="stack-lg"><section class="stack">
-  <h1>The full handful</h1>
+  <h1>All five seals</h1>
   <p class="lede">Membership raises your monthly supply from ${numberWord(ALLOTMENT.free)} seal to ${numberWord(ALLOTMENT.member)}. That is the ceiling for everyone.</p>
   <div class="card stack">
     <ul class="rules">
@@ -299,7 +299,7 @@ export function upgradePage({ user, devMode }) {
   </div>
   <div><a class="btn ghost" href="/app">Back to your seals</a></div>
 </section></div>`;
-  return layout({ title: 'Handful membership', user, body });
+  return layout({ title: 'Seldom membership', user, body });
 }
 
 // ---- the page a recipient sees ----
@@ -354,14 +354,14 @@ ${response}
     <li><b>It does not prove the message is good.</b>It only tells you this was not a mass send.</li>
   </ul>
   <details><summary>Check the signature yourself</summary>
-    <p class="hint">The payload below was hashed with SHA-256 and signed with Handful's Ed25519 key. The same data is available as <a href="/s/${esc(seal.code)}.json">JSON</a>, and the public key at <a href="/key">/key</a>.</p>
+    <p class="hint">The payload below was hashed with SHA-256 and signed with Seldom's Ed25519 key. The same data is available as <a href="/s/${esc(seal.code)}.json">JSON</a>, and the public key at <a href="/key">/key</a>.</p>
     <pre>${esc(exported.payload)}</pre>
     <pre>hash ${esc(exported.hash)}\nsignature ${esc(exported.signature)}</pre>
   </details>
 </section>
-${viewerIsSender ? '' : `<section class="card stack"><h2>Want a handful of your own?</h2>
+${viewerIsSender ? '' : `<section class="card stack"><h2>Want seals of your own?</h2>
   <p class="muted">Use them for the few messages each month that matter most.</p>
-  <div><a class="btn stamp" href="/signup">Claim your handful</a></div></section>`}
+  <div><a class="btn stamp" href="/signup">Get your seals</a></div></section>`}
 </div>`;
   return layout({ title: `A seal for ${seal.recipient_name}`, body, user: viewerIsSender ? sender : null });
 }
@@ -377,11 +377,11 @@ export function ledgerPage({ owner, ledger, chain, user }) {
   const body = `<div class="stack-lg"><section class="stack">
   <p class="eyebrow">Public record · /u/${esc(owner.handle)}</p>
   <h1>${esc(owner.name)} has sent ${ledger.total} ${ledger.total === 1 ? 'seal' : 'seals'}.</h1>
-  <p class="lede">On Handful since ${esc(monthLabel(owner.created_at.slice(0, 7)))}. Recipients are never listed here.</p>
+  <p class="lede">On Seldom since ${esc(monthLabel(owner.created_at.slice(0, 7)))}. Recipients are never listed here.</p>
   <p class="notice ${chain.ok ? 'ok' : ''}">${chain.ok
     ? `Record intact. All ${chain.count} signatures check out and each seal links to the one before it.`
     : `This record failed its integrity check at seal ${esc(chain.brokenAt)}.`}</p>
 </section>
 <section class="card">${rows}</section></div>`;
-  return layout({ title: `${owner.name} on Handful`, user, body });
+  return layout({ title: `${owner.name} on Seldom`, user, body });
 }
