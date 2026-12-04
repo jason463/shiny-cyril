@@ -50,9 +50,11 @@ function readForm(req, limit = 10_000) {
  * Build the request handler.
  * @param {{ store: ReturnType<typeof openStore>, devMode?: boolean, baseUrl?: string,
  *           sendEmail?: (message: {to: string, subject: string, text: string}) => Promise<void> | void,
- *           now?: () => Date }} options
+ *           trustProxy?: boolean, now?: () => Date }} options
+ *   trustProxy: set when a reverse proxy sits in front, so rate limits use the visitor's address
+ *   (the last X-Forwarded-For entry, which the proxy itself appends) instead of the proxy's.
  */
-export function createApp({ store, devMode = false, baseUrl = '', sendEmail = null, now = () => new Date() }) {
+export function createApp({ store, devMode = false, baseUrl = '', sendEmail = null, trustProxy = false, now = () => new Date() }) {
   const attempts = new Map();
   function rateLimited(key, max = 10, windowMs = 10 * 60_000) {
     const cutoff = Date.now() - windowMs;
@@ -107,12 +109,16 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
     const method = req.method === 'HEAD' ? 'GET' : req.method;
     const cookies = parseCookies(req.headers.cookie);
     const user = store.getSessionUser(cookies[SESSION_COOKIE], now());
-    const ip = req.socket.remoteAddress ?? 'unknown';
+    const forwarded = trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim() : '';
+    const ip = forwarded || req.socket.remoteAddress || 'unknown';
 
     if (method === 'POST') {
       // Browsers send Origin on cross-site form posts; refuse any that are not ours.
       const origin = req.headers.origin;
-      if (origin && origin !== 'null' && new URL(origin).host !== new URL(originOf(req)).host) {
+      // Compared with the Host header, not BASE_URL, so the app also works on its hosting address.
+      let originHost = null;
+      try { originHost = new URL(origin).host; } catch { originHost = null; }
+      if (origin && origin !== 'null' && originHost !== req.headers.host) {
         return message(res, 403, 'Request refused', 'That form was submitted from another site.');
       }
     }
@@ -284,7 +290,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     ? resendMailer(process.env.RESEND_API_KEY, process.env.SELDOM_FROM)
     : null;
   const port = Number(process.env.PORT ?? 3000);
-  http.createServer(createApp({ store, devMode, baseUrl: process.env.BASE_URL ?? '', sendEmail })).listen(port, () => {
+  const trustProxy = process.env.SELDOM_TRUST_PROXY === '1';
+  http.createServer(createApp({ store, devMode, baseUrl: process.env.BASE_URL ?? '', sendEmail, trustProxy })).listen(port, () => {
     console.log(`Seldom is running on http://localhost:${port}${devMode ? ' (development mode: sign-in links are shown on screen)' : ''}`);
     if (!devMode && !sendEmail) console.warn('RESEND_API_KEY and SELDOM_FROM are not set, so nobody can sign in.');
   });

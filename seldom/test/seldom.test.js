@@ -220,3 +220,20 @@ test('the development upgrade switch does not exist in production', async () => 
     assert.equal(store.getUserByHandle('jason').plan, 'free');
   });
 });
+
+test('behind a proxy, sign-in rate limits apply per visitor, not to everyone at once', async () => {
+  await withServer({ devMode: true, trustProxy: true }, async ({ request }) => {
+    const attempt = (ip) => request('/login', { method: 'POST', form: { email: 'a@b.co' }, headers: { 'x-forwarded-for': `9.9.9.9, ${ip}` } });
+    for (let i = 0; i < 10; i++) assert.equal((await attempt('203.0.113.1')).status, 200);
+    assert.equal((await attempt('203.0.113.1')).status, 429, 'the eleventh attempt from one visitor is refused');
+    assert.equal((await attempt('203.0.113.2')).status, 200, 'a different visitor is unaffected');
+  });
+});
+
+test('a form post is accepted on whatever address the app is served from, and refused from elsewhere', async () => {
+  await withServer({ devMode: true, baseUrl: 'https://seldomsent.com' }, async ({ request, base }) => {
+    assert.equal((await request('/login', { method: 'POST', form: { email: 'a@b.co' }, headers: { origin: base } })).status, 200);
+    assert.equal((await request('/login', { method: 'POST', form: { email: 'a@b.co' }, headers: { origin: 'https://seldomsent.com' } })).status, 403);
+    assert.equal((await request('/login', { method: 'POST', form: { email: 'a@b.co' }, headers: { origin: 'not a url' } })).status, 403);
+  });
+});

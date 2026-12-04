@@ -38,6 +38,7 @@ membership page has a switch to turn membership on without paying.
 | `BASE_URL` | Public address, for example `https://seldomsent.com`. Used in links. |
 | `SELDOM_DATA_DIR` | Where the database and signing key live. Default `seldom/data`. Must be on a persistent disk. |
 | `SELDOM_PRIVATE_KEY` | Ed25519 private key in PEM form. If unset, one is created in the data directory. |
+| `SELDOM_TRUST_PROXY=1` | Set when a reverse proxy is in front (most hosts). Rate limits then use the visitor's address, not the proxy's. |
 | `RESEND_API_KEY`, `SELDOM_FROM` | Send sign-in emails through Resend. Required in production. |
 
 Back up the signing key. Seals issued under a lost key can no longer be verified.
