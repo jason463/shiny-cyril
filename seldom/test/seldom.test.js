@@ -237,3 +237,16 @@ test('a form post is accepted on whatever address the app is served from, and re
     assert.equal((await request('/login', { method: 'POST', form: { email: 'a@b.co' }, headers: { origin: 'not a url' } })).status, 403);
   });
 });
+
+test('a failed email send gives a clear message on sign-up and reveals nothing on sign-in', async () => {
+  const failing = () => { throw new Error('Email send failed with status 403'); };
+  await withServer({ devMode: false, sendEmail: failing }, async ({ request, store }) => {
+    const signup = await request('/signup', { method: 'POST', form: { name: 'Jason', email: 'jason@example.com', handle: 'jason' } });
+    assert.equal(signup.status, 502);
+    assert.match(await signup.text(), /could not send your sign-in email/);
+    assert.ok(store.getUserByHandle('jason'), 'the account still exists so they can ask for a new link');
+    const known = await request('/login', { method: 'POST', form: { email: 'jason@example.com' } });
+    const unknown = await request('/login', { method: 'POST', form: { email: 'ghost@example.com' } });
+    assert.deepEqual([known.status, unknown.status], [200, 200]);
+  });
+});

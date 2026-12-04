@@ -142,9 +142,15 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
         if (rateLimited(`auth:${ip}`)) return send(res, 429, views.signupPage({ error: 'Too many attempts. Wait ten minutes and try again.', values: form }));
         try {
           const created = store.createUser(form, now());
-          const devLink = await deliverLoginLink(req, created);
           if (!sendEmail && !devMode) {
             return message(res, 503, 'Email is not set up', 'Your account exists, but this server cannot send sign-in links yet.');
+          }
+          let devLink = null;
+          try {
+            devLink = await deliverLoginLink(req, created);
+          } catch (err) {
+            console.error('Sign-in email failed:', err.message);
+            return message(res, 502, 'We could not send your sign-in email', 'Your account was created. Go to Sign in and ask for a new link in a few minutes.');
           }
           return send(res, 200, views.checkEmailPage({ email: created.email, devLink }));
         } catch (err) {
@@ -160,7 +166,13 @@ export function createApp({ store, devMode = false, baseUrl = '', sendEmail = nu
         const form = await readForm(req);
         if (rateLimited(`auth:${ip}`)) return send(res, 429, views.loginPage({ error: 'Too many attempts. Wait ten minutes and try again.', values: form }));
         const account = store.getUserByEmail(form.email);
-        const devLink = account ? await deliverLoginLink(req, account) : null;
+        let devLink = null;
+        try {
+          devLink = account ? await deliverLoginLink(req, account) : null;
+        } catch (err) {
+          // Logged, not shown: a visible error here would reveal which emails have accounts.
+          console.error('Sign-in email failed:', err.message);
+        }
         // Same page whether or not the account exists, so this form cannot be used to look people up.
         return send(res, 200, views.checkEmailPage({ email: String(form.email ?? '').trim(), devLink }));
       }
