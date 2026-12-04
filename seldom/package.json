@@ -1,0 +1,12 @@
+{
+  "name": "seldom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A verifiable seal you can only send five times a month.",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}
