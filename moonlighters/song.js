@@ -82,9 +82,10 @@ sc.themeNotes.forEach((n, i) => {
 });
 {
   const t = ev.titleHit;
-  drums.addMono(I.kick({ punch: 1.2 }), t, 0.9); drums.addMono(I.crash(4), t, 0.4); drums.addMono(I.clap({ spread: 1.2 }), t, 0.45);
-  fx.addMono(I.subBoom(1.2, 80, 36), t, 0.4);
-  for (const n of ['G3', 'C4', 'E4', 'G4', 'C5']) stereo(orch, I.brassNote(m(n), 1.3, { bright: 1.1, seed: m(n) }), t, 0.1);
+  drums.addMono(I.kick({ punch: 1.2 }), t, 1.0); drums.addMono(I.crash(4), t, 0.4); drums.addMono(I.snare({ snap: 1.2, decay: 0.1 }), t, 0.5);
+  for (const b of [lead, keys, fx, bass]) MIX.gate(b, t - 0.13, t - 0.004, 0.004); // a held breath before the hit
+  fx.addMono(I.subBoom(0.5, 80, 40), t, 0.3);
+  for (const n of ['G3', 'C4', 'E4', 'G4', 'C5']) stereo(orch, I.brassNote(m(n), 0.45, { stab: true, bright: 1.2, seed: m(n) }), t, 0.1);
   chordPad(pad, ['C3', 'G3', 'E4'], t, 1.6, 0.1, { cutoff: 2200, attack: 0.02, release: 0.9 });
   bass.addMono(I.bass(m('C2'), 1.4, { bright: 0.3, sub: 1 }), t, 0.5);
   for (const [i, n] of ['E5', 'C5', 'G4', 'E4'].entries()) lead.addMono(I.marimba(m(n)), t + 0.9 + i * 0.15, 0.2, 0.3 - i * 0.2);
